@@ -2,7 +2,7 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 
 const REPO = 'https://github.com/rouri404/premium-uuid'
 const MODRINTH = 'https://modrinth.com/plugin/premiumuuid'
-const PARTNER = '<a href="https://is.gd/premiumuuid" target="_blank" rel="sponsored noopener">RealisticNode</a>'
+const PARTNER = '<a href="https://realisticnode.com/clients/aff.php?aff=177" target="_blank" rel="sponsored noopener">RealisticNode</a>'
 const VERSION = 'v1.3.2'
 
 function sidebar(prefix: string, t: Record<string, string>): DefaultTheme.SidebarItem[] {

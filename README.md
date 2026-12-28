@@ -108,7 +108,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Partner
 
-Need a server? [RealisticNode](https://is.gd/premiumuuid) offers Minecraft hosting.
+Need a server? [RealisticNode](https://realisticnode.com/clients/aff.php?aff=177) offers Minecraft hosting.
 
 *Affiliate link: the project may earn a commission if you buy through it.*
 

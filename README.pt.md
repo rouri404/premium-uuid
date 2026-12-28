@@ -108,7 +108,7 @@ Contribuições são bem-vindas: veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em i
 
 ## Parceiro
 
-Precisa de um servidor? A [RealisticNode](https://is.gd/premiumuuid) oferece hospedagem de Minecraft.
+Precisa de um servidor? A [RealisticNode](https://realisticnode.com/clients/aff.php?aff=177) oferece hospedagem de Minecraft.
 
 *Link de afiliado: o projeto pode receber uma comissão se você comprar por ele.*
 
