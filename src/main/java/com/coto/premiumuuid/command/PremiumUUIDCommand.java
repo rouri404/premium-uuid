@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executor;
 
 public final class PremiumUUIDCommand implements TabExecutor {
@@ -46,7 +47,7 @@ public final class PremiumUUIDCommand implements TabExecutor {
             return true;
         }
 
-        return switch (args[0].toLowerCase()) {
+        return switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload"     -> handleReload(sender);
             case "status"     -> handleStatus(sender, args, label);
             case "clearcache" -> handleClearCache(sender, args);
@@ -62,7 +63,15 @@ public final class PremiumUUIDCommand implements TabExecutor {
 
     private boolean handleReload(CommandSender sender) {
         boolean cacheFileChanged = config.reload();
+        if (config.getSyntaxError() != null) {
+            sender.sendMessage(Component.text("config.yml is not valid, so nothing was changed: " + config.getSyntaxError(),
+                    NamedTextColor.RED));
+            return true;
+        }
         sender.sendMessage(Component.text("PremiumUUID config reloaded.", NamedTextColor.GREEN));
+        for (String warning : config.getWarnings()) {
+            sender.sendMessage(Component.text(warning, NamedTextColor.YELLOW));
+        }
         if (cacheFileChanged) {
             sender.sendMessage(Component.text("'cache.file' changed; it only takes effect after a server restart.",
                     NamedTextColor.YELLOW));
@@ -76,11 +85,12 @@ public final class PremiumUUIDCommand implements TabExecutor {
             return true;
         }
 
-        String target = args[1].toLowerCase();
+        String target = args[1].toLowerCase(Locale.ROOT);
         CacheEntry entry = cache.get(target);
 
         if (entry == null) {
             sender.sendMessage(Component.text("No cache entry for '" + args[1] + "'.", NamedTextColor.YELLOW));
+            sendOverride(sender, target);
             return true;
         }
 
@@ -101,20 +111,23 @@ public final class PremiumUUIDCommand implements TabExecutor {
         sender.sendMessage(Component.text("  Expired: ", NamedTextColor.GRAY)
                 .append(Component.text(String.valueOf(expired),
                         expired ? NamedTextColor.RED : NamedTextColor.GREEN)));
+        sendOverride(sender, target);
 
+        return true;
+    }
+
+    private void sendOverride(CommandSender sender, String target) {
         Boolean ov = overrides.get(target);
         String ovValue = ov == null ? "unset" : (ov ? "active" : "inactive");
         NamedTextColor ovColor = ov == null ? NamedTextColor.DARK_GRAY
                 : (ov ? NamedTextColor.GREEN : NamedTextColor.RED);
         sender.sendMessage(Component.text("  Override: ", NamedTextColor.GRAY)
                 .append(Component.text(ovValue, ovColor)));
-
-        return true;
     }
 
     private boolean handleClearCache(CommandSender sender, String[] args) {
         if (args.length >= 2) {
-            String target = args[1].toLowerCase();
+            String target = args[1].toLowerCase(Locale.ROOT);
             if (cache.remove(target)) {
                 ioExecutor.execute(cache::saveIfDirty);
                 sender.sendMessage(Component.text("Cache cleared for '" + args[1] + "'.", NamedTextColor.GREEN));
@@ -136,7 +149,7 @@ public final class PremiumUUIDCommand implements TabExecutor {
             return true;
         }
 
-        String nick = args[1].toLowerCase();
+        String nick = args[1].toLowerCase(Locale.ROOT);
         overrides.set(nick, active);
 
         String state = active ? "enabled" : "disabled";
@@ -151,7 +164,7 @@ public final class PremiumUUIDCommand implements TabExecutor {
             return true;
         }
 
-        String nick = args[1].toLowerCase();
+        String nick = args[1].toLowerCase(Locale.ROOT);
         if (overrides.remove(nick)) {
             sender.sendMessage(Component.text("Override for '" + nick + "' has been reset.", NamedTextColor.GREEN));
         } else {
@@ -167,7 +180,7 @@ public final class PremiumUUIDCommand implements TabExecutor {
             return filterStartsWith(List.of("reload", "status", "clearcache", "enable", "disable", "reset"), args[0]);
         }
         if (args.length == 2) {
-            String sub = args[0].toLowerCase();
+            String sub = args[0].toLowerCase(Locale.ROOT);
             if ("status".equals(sub) || "clearcache".equals(sub)) {
                 List<String> cached = new ArrayList<>();
                 for (var entry : cache.entrySet()) {
@@ -193,8 +206,8 @@ public final class PremiumUUIDCommand implements TabExecutor {
     }
 
     private static List<String> filterStartsWith(List<String> options, String prefix) {
-        String lower = prefix.toLowerCase();
-        return options.stream().filter(s -> s.toLowerCase().startsWith(lower)).toList();
+        String lower = prefix.toLowerCase(Locale.ROOT);
+        return options.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(lower)).toList();
     }
 
     private static String formatDuration(Duration d) {

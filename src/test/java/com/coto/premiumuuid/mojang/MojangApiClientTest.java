@@ -111,4 +111,11 @@ class MojangApiClientTest {
 
         assertInstanceOf(Failure.class, client.lookup("Alice", 1000, false));
     }
+
+    @Test
+    void invalidTimeout_ReturnsFailure_InsteadOfThrowing() {
+        for (int timeoutMs : new int[]{0, -5}) {
+            assertInstanceOf(Failure.class, client.lookup("Timeout" + Math.abs(timeoutMs), timeoutMs, false));
+        }
+    }
 }

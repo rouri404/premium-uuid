@@ -11,11 +11,20 @@ Aumentar `mojang-api.timeout-ms` ajuda em conexões lentas.
 
 ## Um jogador perdeu o inventário depois que instalei o plugin
 
-Os dados dele estão salvos sob o UUID offline que ele tinha antes. Agora que ele tem um UUID premium, o servidor procura outro arquivo de jogador. Migre os dados do jogador para o novo UUID, ou mantenha-o no UUID offline com `/premiumuuid disable <nick>`.
+Os dados estão salvos com o UUID offline antigo. Agora que o jogador tem um UUID premium, o servidor procura outro arquivo. A página [Servidor já existente](/pt/guide/existing-server) mostra como levar os dados ou manter o UUID antigo.
 
 ## Mudei o `cache.file` e nada aconteceu
 
 O arquivo de cache só é lido na inicialização. O `/premiumuuid reload` avisa sobre isso; reinicie o servidor para usar o novo arquivo.
+
+## O console diz que um arquivo não é válido
+
+A mensagem mostra a linha com o erro. Corrija e depois:
+
+- **`config.yml`:** rode `/premiumuuid reload`. Até lá, valem [estas configurações](/pt/reference/configuration#configuracoes-invalidas).
+- **`overrides.yml` ou `uuid-cache.yml`:** reinicie o servidor. Até lá, as entradas do arquivo são ignoradas.
+
+O plugin não apaga o seu arquivo. Se precisar salvar algo novo em `overrides.yml` ou `uuid-cache.yml`, ele antes copia o conteúdo antigo para `<arquivo>.broken-<número>` na mesma pasta.
 
 ## Um jogador banido continua entrando
 

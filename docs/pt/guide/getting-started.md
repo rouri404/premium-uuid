@@ -14,7 +14,7 @@ Ele só confere se um nick existe como conta premium nos servidores da Mojang; n
 
 ## Requisitos
 
-- Uma [versão suportada do Paper](/pt/reference/compatibility) (1.21.1 – 26.3)
+- Uma [versão suportada do Paper](/pt/reference/compatibility) (1.21.1 – 26.4.1)
 - Java 21 ou mais recente
 - `online-mode=false` no `server.properties`
 
@@ -22,10 +22,10 @@ Ele só confere se um nick existe como conta premium nos servidores da Mojang; n
 
 1. Baixe o jar mais recente no [Modrinth](https://modrinth.com/plugin/premiumuuid) ou nas [Releases do GitHub](https://github.com/rouri404/premium-uuid/releases/latest).
 2. Coloque-o na pasta `plugins/` do servidor.
-3. Reinicie o servidor. Isso cria `config.yml`, `uuid-cache.yml` e `overrides.yml` em `plugins/PremiumUUID/`.
+3. Reinicie o servidor. Isso cria o `config.yml` em `plugins/PremiumUUID/`. O `uuid-cache.yml` e o `overrides.yml` aparecem lá quando houver algo para salvar.
 
 ```bash
-curl -LO https://github.com/rouri404/premium-uuid/releases/latest/download/PremiumUUID-1.3.1.jar
+curl -LO https://github.com/rouri404/premium-uuid/releases/latest/download/PremiumUUID-1.3.2.jar
 mv PremiumUUID-*.jar /caminho/do/servidor/plugins/
 ```
 

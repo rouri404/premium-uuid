@@ -4,19 +4,28 @@ import com.coto.premiumuuid.cache.UUIDCache;
 import com.coto.premiumuuid.config.PluginConfig;
 import com.coto.premiumuuid.override.OverrideStore;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -103,5 +112,60 @@ class PremiumUUIDCommandTest {
         premiumCommand.onCommand(sender, command, "premiumuuid", new String[]{"reload"});
 
         verify(sender, times(1)).sendMessage(any(Component.class));
+    }
+
+    /** Runs the command and returns everything the sender was told, one message per line. */
+    private String run(PremiumUUIDCommand executor, String... args) {
+        ArgumentCaptor<Component> messages = ArgumentCaptor.forClass(Component.class);
+        executor.onCommand(sender, command, "premiumuuid", args);
+        verify(sender, atLeastOnce()).sendMessage(messages.capture());
+        clearInvocations(sender);
+        return String.join("\n", messages.getAllValues().stream()
+                .map(PlainTextComponentSerializer.plainText()::serialize).toList());
+    }
+
+    @Test
+    void testReload_TellsTheSenderWhatIsWrong(@TempDir File dir) throws IOException {
+        JavaPlugin plugin = mock(JavaPlugin.class);
+        when(plugin.getDataFolder()).thenReturn(dir);
+        YamlConfiguration loaded = new YamlConfiguration();
+        when(plugin.getConfig()).thenReturn(loaded);
+        PremiumUUIDCommand reloading = new PremiumUUIDCommand(new PluginConfig(plugin), cache, overrides, ioTasks::add);
+        File file = new File(dir, "config.yml");
+
+        Files.writeString(file.toPath(), "premium-uuid-enabled: false\nmojang-api: [\n");
+        String invalid = run(reloading, "reload");
+        assertTrue(invalid.contains("config.yml") && invalid.contains("line 3"), invalid);
+        assertFalse(invalid.contains("config reloaded"), invalid);
+
+        Files.writeString(file.toPath(), "");
+        loaded.set("mojang-api.timeout-ms", 0);
+        loaded.set("cache.file", "config.yml");
+        String corrected = run(reloading, "reload");
+        assertTrue(corrected.contains("config reloaded"), corrected);
+        assertTrue(corrected.contains("mojang-api.timeout-ms") && corrected.contains("cache.file"), corrected);
+    }
+
+    @Test
+    void testStatus_ShowsOverrideWithoutCacheEntry() {
+        when(overrides.get("steve")).thenReturn(false);
+
+        String status = run(premiumCommand, "status", "Steve");
+
+        assertTrue(status.contains("No cache entry for 'Steve'."), status);
+        assertTrue(status.contains("Override: inactive"), status);
+    }
+
+    @Test
+    void testNick_DoesNotDependOnTheSystemLocale() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.of("tr", "TR"));
+        try {
+            run(premiumCommand, "DISABLE", "Igor");
+        } finally {
+            Locale.setDefault(before);
+        }
+
+        verify(overrides).set("igor", false);
     }
 }
