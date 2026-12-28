@@ -10,7 +10,9 @@ Premium players keep their inventories, stats and permissions.
 [![Paper](https://img.shields.io/badge/Paper-1.21.1%20%E2%80%93%2026.4.1-00aa2c?style=plastic)](https://premiumuuid.cotoo.dev/reference/compatibility)
 [![License](https://img.shields.io/github/license/rouri404/premium-uuid?style=plastic&color=00aa2c)](LICENSE)
 
-[Documentation](https://premiumuuid.cotoo.dev) · [Modrinth](https://modrinth.com/plugin/premiumuuid) · [Releases](https://github.com/rouri404/premium-uuid/releases) · [Português](README.pt.md)
+<a href="https://modrinth.com/plugin/premiumuuid"><img src=".github/assets/modrinth.png" alt="Download on Modrinth" width="200"></a>
+
+[Documentation](https://premiumuuid.cotoo.dev) · [Releases](https://github.com/rouri404/premium-uuid/releases) · [Português](README.pt.md)
 
 </div>
 

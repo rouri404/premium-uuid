@@ -10,7 +10,9 @@ Jogadores premium mantêm inventário, estatísticas e permissões.
 [![Paper](https://img.shields.io/badge/Paper-1.21.1%20%E2%80%93%2026.4.1-00aa2c?style=plastic)](https://premiumuuid.cotoo.dev/pt/reference/compatibility)
 [![License](https://img.shields.io/github/license/rouri404/premium-uuid?style=plastic&color=00aa2c)](LICENSE)
 
-[Documentação](https://premiumuuid.cotoo.dev/pt/) · [Modrinth](https://modrinth.com/plugin/premiumuuid) · [Releases](https://github.com/rouri404/premium-uuid/releases) · [English](README.md)
+<a href="https://modrinth.com/plugin/premiumuuid"><img src=".github/assets/modrinth.png" alt="Baixar no Modrinth" width="200"></a>
+
+[Documentação](https://premiumuuid.cotoo.dev/pt/) · [Releases](https://github.com/rouri404/premium-uuid/releases) · [English](README.md)
 
 </div>
 
