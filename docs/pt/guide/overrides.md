@@ -32,6 +32,7 @@ overrides:
 - Os nicks são gravados em minúsculas.
 - Os comandos são idempotentes: habilitar um nick já habilitado só confirma o estado.
 - O jogador não precisa ter entrado antes, então dá para configurar com antecedência.
+- A mudança vale a partir do próximo login. [Se o jogador estiver online](/pt/guide/how-it-works#se-o-jogador-ja-estiver-online), esse login encerra a sessão antiga.
 
 ## Precedência no login
 

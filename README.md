@@ -1,163 +1,111 @@
-# premium-uuid
+<div align="center">
 
-[![GitHub Release](https://img.shields.io/github/v/release/rouri404/premium-uuid?style=plastic&label=Release)](https://github.com/rouri404/premium-uuid/releases)
-[![Paper Version](https://img.shields.io/badge/Paper-26.2-232323?style=plastic)](https://papermc.io/downloads/paper)
-[![Mojang API](https://img.shields.io/website?url=https%3A%2F%2Fapi.mojang.com%2Fusers%2Fprofiles%2Fminecraft%2FNotch&style=plastic&label=Mojang%20API)](https://api.mojang.com/)
-[![License](https://img.shields.io/github/license/rouri404/premium-uuid?style=plastic)](LICENSE) *[Ler em Português](README.pt.md)*
+<img src=".github/assets/logo/banner.png" alt="PremiumUUID" width="720">
 
-<a href="https://modrinth.com/plugin/premiumuuid"><img src=".github/assets/modrinth.png" alt="Download on Modrinth" width="200"></a>
+**Real Mojang UUIDs on offline-mode Paper servers.**<br>
+Premium players keep their inventories, stats and permissions.
 
-A lightweight Paper plugin that resolves premium (Mojang) UUIDs on `online-mode=false` servers by checking player nicknames against the Mojang API.
+[![Release](https://img.shields.io/github/v/release/rouri404/premium-uuid?style=plastic&label=release&color=00aa2c)](https://github.com/rouri404/premium-uuid/releases)
+[![Modrinth](https://img.shields.io/modrinth/dt/premiumuuid?style=plastic&logo=modrinth&label=downloads&color=00aa2c)](https://modrinth.com/plugin/premiumuuid)
+[![Paper](https://img.shields.io/badge/Paper-1.21.1%20%E2%80%93%2026.4.1-00aa2c?style=plastic)](https://premiumuuid.cotoo.dev/reference/compatibility)
+[![License](https://img.shields.io/github/license/rouri404/premium-uuid?style=plastic&color=00aa2c)](LICENSE)
 
-Built against the Paper API 1.21.7 (`api-version: 1.21`); CI runs the end-to-end suite on Paper 26.2.
+[Documentation](https://premiumuuid.cotoo.dev) · [Modrinth](https://modrinth.com/plugin/premiumuuid) · [Releases](https://github.com/rouri404/premium-uuid/releases) · [Português](README.pt.md)
 
-## Quick Start
+</div>
 
-```bash
-# 1. Download the latest release
-curl -LO https://github.com/rouri404/premium-uuid/releases/latest/download/PremiumUUID-1.3.1.jar
+With `online-mode=false`, every player gets an offline UUID, even those who own Minecraft. PremiumUUID looks up each nickname on the Mojang API at login and, if a premium account exists, gives the player its real UUID.
 
-# 2. Move it to your server's plugins folder
-mv PremiumUUID-*.jar /path/to/server/plugins/
-
-# 3. Restart the server
-```
-
-That's it — the plugin works out of the box with sensible defaults. No extra configuration needed.
-
-## Why?
-
-On offline-mode servers, every player receives an offline UUID, which breaks account continuity for players who own Minecraft. PremiumUUID detects whether a nickname belongs to an existing premium account and, if so, assigns the real Mojang UUID — preserving inventories, stats, and permissions across sessions.
+| `Notch` joins | UUID |
+|---------------|------|
+| Without the plugin | `b50ad385-829d-3141-a216-7e7d7539ba7f` (offline) |
+| With PremiumUUID | `069a79f4-44e9-4726-a5be-fca90e38aaf5` (Mojang) |
 
 > [!CAUTION]
-> **This plugin does NOT verify account ownership.** It only checks whether a nickname exists as a premium account on Mojang — it does not authenticate the player. This means any unauthenticated player can log in with any premium nickname and will receive that account's UUID, gaining full access to its inventory, stats, and permissions. **Use this plugin only on private, trusted servers where you know and trust every player.**
+> **PremiumUUID does not verify account ownership.** It only checks that a nickname exists as a premium account. Anyone can join with any premium nickname and get that account's UUID, with full access to its inventory, stats and permissions. **Use it only on private servers where you trust every player.**
+
+## Installation
+
+Requires Paper 1.21.1 or newer and Java 21 or newer.
+
+1. Download the jar from [Modrinth](https://modrinth.com/plugin/premiumuuid) or [GitHub Releases](https://github.com/rouri404/premium-uuid/releases/latest).
+2. Put it in your server's `plugins/` folder.
+3. Restart the server.
+
+It works out of the box. Installing on a server that already has players? Read [Existing servers](https://premiumuuid.cotoo.dev/guide/existing-server) first: premium players will switch to a new UUID.
 
 ## Features
 
-- **Automatic UUID resolution** via `AsyncPlayerPreLoginEvent` (lowest priority)
-- **Persistent disk cache** (`uuid-cache.yml`) with configurable TTL
-- **Per-nickname override** (`overrides.yml`) — force premium check on or off for any nick, regardless of the global toggle
-- **Graceful fallback** — API failures never block login; stale cache or offline UUID is used instead. Lookups are bounded by `timeout-ms`, and the plugin backs off after a rate limit (HTTP 429) or a failed lookup instead of re-querying Mojang on every reconnect
-- **Admin commands** — reload config, check player status, clear cache, set overrides
-- **Identity-aware bans and whitelist** — a ban on any known identity of a nick (offline UUID, cached premium UUID or name) is enforced; a whitelist kick is lifted when another identity of the nick is whitelisted or op. Bans from other sources (IP bans, other plugins) are never lifted. An authorized `/pardon` or `/unban` also pardons the other identities
+- **Never blocks a login.** If Mojang is slow, down or rate-limiting, an expired cache entry or the offline UUID is used.
+- **Persistent cache.** Results are kept on disk with a configurable lifetime, so Mojang is not queried on every join.
+- **Per-nickname overrides.** Force the premium check on or off for a single player.
+- **Identity-aware bans and whitelist.** The offline and premium UUIDs of a nickname are treated as the same player, and a ban ignores upper and lower case.
 
-> [!NOTE]
-> `premium-uuid-enabled: false` only stops the UUID resolution. The ban, whitelist and pardon handling above stays active, so players who received a premium UUID earlier cannot use their offline identity to evade a ban.
+## Commands
+
+All commands need the `premiumuuid.admin` permission (default: op). `/puuid` is a shorter alias.
+
+| Command | What it does |
+|---------|--------------|
+| `/premiumuuid status <nick>` | Shows the cached result and override of a player |
+| `/premiumuuid enable <nick>` | Always runs the premium check for that nickname |
+| `/premiumuuid disable <nick>` | Never runs it; the player keeps the offline UUID |
+| `/premiumuuid reset <nick>` | Removes the override |
+| `/premiumuuid clearcache [nick]` | Clears one cache entry, or all of them |
+| `/premiumuuid reload` | Reloads `config.yml` |
 
 ## Configuration
 
-`plugins/PremiumUUID/config.yml`:
+`plugins/PremiumUUID/config.yml`, with the default values:
 
 ```yaml
-premium-uuid-enabled: true
+premium-uuid-enabled: true   # ban and whitelist handling stays active when false
 
 mojang-api:
-  timeout-ms: 3000
+  timeout-ms: 3000           # limit for a whole lookup
 
 cache:
-  file: "uuid-cache.yml"
-  ttl-minutes: 1440       # 24 hours
+  file: "uuid-cache.yml"     # changing it requires a restart
+  ttl-minutes: 1440          # 24 hours
 
 fallback:
   log-warning: true
 
 logging:
-  level: "INFO"            # INFO | DEBUG
+  level: "INFO"              # INFO | DEBUG
 ```
 
-| Key | Description | Default |
-|-----|-------------|---------|
-| `premium-uuid-enabled` | Master toggle for premium UUID resolution (ban/whitelist handling stays active) | `true` |
-| `mojang-api.timeout-ms` | Maximum time for a whole Mojang lookup, in milliseconds | `3000` |
-| `cache.file` | Cache filename inside the plugin data folder (requires a restart; not applied by `reload`) | `uuid-cache.yml` |
-| `cache.ttl-minutes` | Time before a cache entry is revalidated | `1440` |
-| `fallback.log-warning` | Log a warning when falling back to offline UUID | `true` |
-| `logging.level` | `INFO` for decisions only, `DEBUG` for API call details | `INFO` |
+Every option is explained in the [configuration reference](https://premiumuuid.cotoo.dev/reference/configuration).
 
-## Commands
-
-Base command: `/premiumuuid` (alias: `/puuid`)  
-Permission: `premiumuuid.admin` (default: op)
-
-| Command | Description |
-|---------|-------------|
-| `/premiumuuid reload` | Reloads `config.yml` without restarting |
-| `/premiumuuid status <nick>` | Shows the cached state and individual override for a player |
-| `/premiumuuid clearcache [nick]` | Clears the entire UUID cache, or a single entry |
-| `/premiumuuid enable <nick>` | Forces premium check **on** for that nick, even if `premium-uuid-enabled: false` |
-| `/premiumuuid disable <nick>` | Forces premium check **off** for that nick, even if `premium-uuid-enabled: true` — always logs in with offline UUID, no cache or API call |
-| `/premiumuuid reset <nick>` | Removes any override for that nick, resetting it to default (`unset`  ) |
-
-### Per-Nickname Overrides
-
-Overrides are stored in `plugins/PremiumUUID/overrides.yml` and survive server restarts:
-
-```yaml
-overrides:
-  steve: true    # always runs premium check
-  alex: false    # always uses offline UUID
-```
-
-- Nick is normalised to **lowercase** before storing.
-- Commands are **idempotent** — calling `enable` on an already-enabled nick just confirms the state.
-- No requirement for the player to have joined before (pre-configuration is supported).
-
-**Precedence at login:**
-
-1. Individual override (`overrides.yml`) — takes priority over everything.
-2. Global `premium-uuid-enabled` — applies only when no override is set.
-
-## How It Works
+## How it works
 
 ```mermaid
-flowchart TD
-    A["Player joins server"] --> OV{"Override set\nfor this nick?"}
-    OV -- "inactive (false)" --> C["Do nothing\n(offline UUID)"]
-    OV -- "active (true)" --> D{"Valid cache\nentry?"}
-    OV -- "no override" --> B{"premium-uuid-enabled?"}
-    B -- "false" --> C
-    B -- "true" --> D
-    D -- "yes" --> E{"Cached as\npremium?"}
-    E -- "yes" --> F["Set real Mojang UUID\nvia PlayerProfile"]
-    E -- "no" --> G["Keep offline UUID"]
-    D -- "no" --> H["Call Mojang API\nGET /users/profiles/minecraft/name"]
-    H --> I{"API response"}
-    I -- "HTTP 200" --> J["Premium ✓\nSet real UUID + cache"]
-    I -- "HTTP 204 / 404" --> K["Not premium\nKeep offline UUID + cache"]
-    I -- "Error / Timeout / 429" --> L{"Stale cache\navailable?"}
-    L -- "yes" --> M["Use stale cache\n(even if expired)"]
-    L -- "no" --> N["Fallback to\noffline UUID + warn"]
+flowchart LR
+    A["Player joins"] --> B{"Premium check on?"}
+    B -- "no" --> O["Offline UUID"]
+    B -- "yes" --> C{"In cache?"}
+    C -- "yes" --> R{"Premium?"}
+    C -- "no" --> API["Ask Mojang"]
+    API --> R
+    R -- "yes" --> P["Mojang UUID"]
+    R -- "no" --> O
 
-    style A fill:#4a9eff,color:#fff
-    style F fill:#2ea043,color:#fff
-    style J fill:#2ea043,color:#fff
-    style G fill:#6e7681,color:#fff
-    style K fill:#6e7681,color:#fff
-    style N fill:#d29922,color:#fff
-    style M fill:#d29922,color:#fff
-    style C fill:#6e7681,color:#fff
+    style P fill:#00aa2c,stroke:#007b18,color:#fff
+    style O fill:#6e7681,stroke:#57606a,color:#fff
 ```
 
-## Building from Source
+An override decides the first step; without one, `premium-uuid-enabled` does. The [full flow](https://premiumuuid.cotoo.dev/guide/how-it-works) also covers failures and rate limits.
+
+## Building from source
 
 ```bash
-# Requires Java 21+
-./gradlew jar
-
-# Output: build/libs/PremiumUUID-1.3.1.jar
+./gradlew jar   # Java 21+, output in build/libs/
 ```
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Copyright (C) 2026 Gabriel Couto
+[GNU GPL v3](LICENSE) or later. Copyright (C) 2026 Gabriel Couto.
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-See the [LICENSE](LICENSE) file for more details.
+<sub>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</sub>

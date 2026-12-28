@@ -6,7 +6,7 @@
 # Requer Java 21+
 ./gradlew jar
 
-# Saída: build/libs/PremiumUUID-1.3.1.jar
+# Saída: build/libs/PremiumUUID-1.3.2.jar
 ```
 
 ## Rodando os testes

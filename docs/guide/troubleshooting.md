@@ -11,11 +11,20 @@ Raising `mojang-api.timeout-ms` can help on slow connections.
 
 ## A player lost their inventory after installing the plugin
 
-Their data is stored under the offline UUID they had before. Now that they have a premium UUID, the server looks for a different player file. Either migrate the player data to the new UUID, or keep them on the offline UUID with `/premiumuuid disable <nick>`.
+Their data is stored under the offline UUID they had before. Now that they have a premium UUID, the server looks for a different player file. [Existing servers](/guide/existing-server) shows how to move the data or keep the old UUID.
 
 ## I changed `cache.file` and nothing happened
 
 The cache file is only read at startup. `/premiumuuid reload` warns about this; restart the server to use the new file.
+
+## The console says that a file is not valid
+
+The message shows the line with the error. Fix it, then:
+
+- **`config.yml`:** run `/premiumuuid reload`. Until then, [these settings](/reference/configuration#invalid-settings) are in use.
+- **`overrides.yml` or `uuid-cache.yml`:** restart the server. Until then, the entries in the file are ignored.
+
+The plugin does not erase your file. If it has to save something new in `overrides.yml` or `uuid-cache.yml`, it first copies the old content to `<file>.broken-<number>` in the same folder.
 
 ## A banned player can still join
 

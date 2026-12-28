@@ -14,7 +14,7 @@ On offline-mode servers, every player is assigned an offline UUID, which breaks 
 
 1. Download and drop the jar into your server's `plugins/` folder.
 2. Make sure the server runs in offline mode (`online-mode=false` in `server.properties`), this plugin only makes sense on offline-mode servers.
-3. Restart the server. This generates `config.yml`, `uuid-cache.yml`, and `overrides.yml` inside `plugins/PremiumUUID/`.
+3. Restart the server. This generates `config.yml` inside `plugins/PremiumUUID/`; `uuid-cache.yml` and `overrides.yml` appear there once there is something to save.
 
 ## Features
 

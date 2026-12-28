@@ -1,39 +1,50 @@
 ---
-layout: home
-
-hero:
-  name: PremiumUUID
-  text: Real Mojang UUIDs on offline-mode servers
-  tagline: Premium players keep their inventories, stats and permissions on online-mode=false Paper servers.
-  image:
-    src: /emerald.png
-    alt: PremiumUUID
+layout: page
+sidebar: false
+title: PremiumUUID
+titleTemplate: false
+home:
+  tagline: Real Mojang UUIDs on offline-mode Paper servers. Premium players keep their inventories, stats and permissions.
   actions:
-    - theme: brand
-      text: Get started
+    - text: Get started
       link: /guide/getting-started
-    - theme: alt
-      text: Download on Modrinth
+    - text: Download
       link: https://modrinth.com/plugin/premiumuuid
-    - theme: alt
-      text: GitHub
+    - text: GitHub
       link: https://github.com/rouri404/premium-uuid
-
-features:
-  - title: Automatic resolution
-    details: Each nickname is checked against the Mojang API at login. Premium accounts get their real UUID; everyone else keeps the offline one.
-  - title: Persistent cache
-    details: Results are stored in uuid-cache.yml with a configurable TTL, so Mojang is not queried on every join.
-  - title: Per-nickname overrides
-    details: Force the premium check on or off for a single nickname, regardless of the global setting.
-  - title: Never blocks a login
-    details: If Mojang is slow, down or rate-limiting, a stale cache entry or the offline UUID is used instead.
-  - title: Identity-aware bans
-    details: A ban on any known identity of a nickname is enforced, so players cannot evade bans by switching UUIDs.
-  - title: Paper 1.21.1 – 26.3
-    details: Tested end to end on seven Paper versions on every commit.
+  compare:
+    title: What changes when Notch joins
+    rows:
+      - label: Without the plugin
+        uuid: b50ad385-829d-3141-a216-7e7d7539ba7f
+        note: offline UUID
+      - label: With PremiumUUID
+        uuid: 069a79f4-44e9-4726-a5be-fca90e38aaf5
+        note: the real Mojang UUID
+  notice:
+    title: It does not verify account ownership
+    text: Anyone can join with any premium nickname and get that account's data. Use it only on private servers where you trust every player.
+    link: /guide/getting-started#important-notice
+    more: Read the notice
+  topics:
+    - title: Automatic
+      text: Premium nicknames get their real UUID at login. Everyone else keeps the offline one.
+      link: /guide/how-it-works
+    - title: Never blocks a login
+      text: If Mojang is slow or down, the cache or the offline UUID is used.
+      link: /guide/how-it-works#backing-off-from-mojang
+    - title: Overrides
+      text: Turn the premium check on or off for a single nickname.
+      link: /guide/overrides
+    - title: Bans follow the player
+      text: A ban counts for both the offline and the premium UUID of a nickname.
+      link: /guide/bans-and-whitelist
+    - title: Existing servers
+      text: Move inventories and stats from offline to premium UUIDs.
+      link: /guide/existing-server
+    - title: Paper 1.21.1 – 26.4.1
+      text: Tested end to end on eight Paper versions on every commit.
+      link: /reference/compatibility
 ---
 
-::: danger Does not verify account ownership
-PremiumUUID only checks whether a nickname exists as a premium account. Anyone can join with any premium nickname and get that account's UUID. **Use it only on private, trusted servers.** [Read more](/guide/getting-started#important-notice)
-:::
+<Home />

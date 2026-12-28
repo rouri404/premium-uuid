@@ -32,6 +32,7 @@ overrides:
 - Nicknames are stored in lowercase.
 - Commands are idempotent: enabling an already enabled nickname just confirms it.
 - The player does not need to have joined before, so you can configure them in advance.
+- A change applies from the player's next login. [If they are online](/guide/how-it-works#if-the-player-is-already-online), that login ends the older session.
 
 ## Precedence at login
 
