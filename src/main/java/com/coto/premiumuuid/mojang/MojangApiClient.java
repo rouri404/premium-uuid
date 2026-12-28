@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,7 +67,7 @@ public final class MojangApiClient {
         if (now < rateLimitedUntil) {
             return new Failure("Rate-limited (backing off for " + (rateLimitedUntil - now) + "ms)");
         }
-        String key = username.toLowerCase();
+        String key = username.toLowerCase(Locale.ROOT);
         Long blockedUntil = failedUntil.get(key);
         if (blockedUntil != null) {
             if (now < blockedUntil) {
@@ -84,15 +85,14 @@ public final class MojangApiClient {
 
     private LookupResult doLookup(String username, int timeoutMs, boolean debug) {
         URI uri = URI.create(API_URL + username);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(uri)
-                .timeout(Duration.ofMillis(timeoutMs))
-                .GET()
-                .build();
-
         long start = System.currentTimeMillis();
         CompletableFuture<HttpResponse<String>> future = null;
         try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .timeout(Duration.ofMillis(timeoutMs)) // rejects 0 or less
+                    .GET()
+                    .build();
             future = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
             // Bounds the whole exchange (connect + headers + body), not just the headers
             HttpResponse<String> response = future.get(timeoutMs, TimeUnit.MILLISECONDS);

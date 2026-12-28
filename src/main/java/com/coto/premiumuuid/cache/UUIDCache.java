@@ -1,14 +1,16 @@
 package com.coto.premiumuuid.cache;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
+import com.coto.premiumuuid.mojang.MojangApiClient;
+import com.coto.premiumuuid.storage.DataFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -18,13 +20,19 @@ import java.util.logging.Logger;
  */
 public final class UUIDCache {
 
-    private final File file;
+    private static final String SECTION = "cache";
+
+    // Files without a format come from versions up to 1.3.1, where a nick with dots could replace someone else's entry
+    private static final int FORMAT = 2;
+    private static final long LEGACY_CHECK_NANOS = TimeUnit.SECONDS.toNanos(5);
+
+    private final DataFile file;
     private final Logger logger;
     private final ConcurrentHashMap<String, CacheEntry> entries = new ConcurrentHashMap<>();
     private final AtomicBoolean dirty = new AtomicBoolean(false);
 
     public UUIDCache(File dataFolder, String fileName, Logger logger) {
-        this.file = new File(dataFolder, fileName);
+        this.file = new DataFile(dataFolder, fileName, SECTION, logger);
         this.logger = logger;
         load();
     }
@@ -57,33 +65,70 @@ public final class UUIDCache {
 
     public boolean isValid(CacheEntry entry, long ttlMinutes) {
         if (ttlMinutes <= 0) return true; // 0 or negative = never expires
-        long ttlMs = ttlMinutes * 60_000L;
-        return (System.currentTimeMillis() - entry.lastChecked()) < ttlMs;
+        return (System.currentTimeMillis() - entry.lastChecked()) < TimeUnit.MINUTES.toMillis(ttlMinutes);
     }
 
     public void load() {
         entries.clear();
         dirty.set(false);
-        if (!file.exists()) return;
+        Map<?, ?> root = file.load();
+        if (!(root.get(SECTION) instanceof Map<?, ?> section)) return;
 
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        ConfigurationSection cacheSection = yaml.getConfigurationSection("cache");
-        if (cacheSection == null) return;
-
-        for (String key : cacheSection.getKeys(false)) {
-            ConfigurationSection entry = cacheSection.getConfigurationSection(key);
-            if (entry == null) continue;
-            try {
-                UUID uuid = UUID.fromString(entry.getString("uuid", ""));
-                boolean premium = entry.getBoolean("premium");
-                long lastChecked = entry.getLong("last-checked", 0L);
-                entries.put(key, new CacheEntry(uuid, premium, lastChecked));
-            } catch (IllegalArgumentException e) {
-                logger.warning("Skipping malformed cache entry for '" + key + "': " + e.getMessage());
+        boolean legacy = !root.containsKey("format");
+        long deadline = System.nanoTime() + LEGACY_CHECK_NANOS;
+        int skipped = 0;
+        for (var mapEntry : section.entrySet()) {
+            String nick = String.valueOf(mapEntry.getKey());
+            CacheEntry entry = parse(mapEntry.getValue());
+            if (entry == null || (legacy && !belongsTo(nick, entry, deadline))) {
+                skipped++;
+            } else {
+                entries.put(nick, entry);
             }
         }
 
+        dirty.set(legacy); // rewritten in the current format on the next save
+        if (skipped > 0) {
+            logger.warning("Damaged entries skipped in " + file.getName() + ": " + skipped
+                    + ". Those nicks are looked up again when they join.");
+        }
         logger.info("Loaded " + entries.size() + " cached UUID entries from " + file.getName());
+    }
+
+    private static CacheEntry parse(Object value) {
+        if (!(value instanceof Map<?, ?> entry) || !(entry.get("premium") instanceof Boolean premium)) return null;
+        try {
+            UUID uuid = UUID.fromString(String.valueOf(entry.get("uuid")));
+            return new CacheEntry(uuid, premium, entry.get("last-checked") instanceof Number checked ? checked.longValue() : 0L);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Tells an entry of the nick itself from one left in its place by a nick like ".Notch" or "Notch.". Those are
+     * never premium, and carry the offline UUID of their own name. That UUID depends on the letter case, which the
+     * file does not keep, so every case is tried until the deadline.
+     */
+    private static boolean belongsTo(String nickLower, CacheEntry entry, long deadline) {
+        if (entry.premium() || entry.uuid().version() != 3) return true;
+
+        char[] nick = nickLower.toCharArray();
+        int[] letters = new int[nick.length];
+        int count = 0;
+        for (int i = 0; i < nick.length; i++) {
+            if (Character.toUpperCase(nick[i]) != nick[i]) letters[count++] = i;
+        }
+        if (count > 16) return false; // longer than any nick
+
+        for (int upper = 0; upper < 1 << count && System.nanoTime() < deadline; upper++) {
+            for (int i = 0; i < count; i++) {
+                char lower = nickLower.charAt(letters[i]);
+                nick[letters[i]] = (upper >> i & 1) == 1 ? Character.toUpperCase(lower) : lower;
+            }
+            if (entry.uuid().equals(MojangApiClient.computeOfflineUUID(new String(nick)))) return true;
+        }
+        return false;
     }
 
     public boolean isDirty() {
@@ -92,28 +137,32 @@ public final class UUIDCache {
 
     /**
      * Writes the cache to disk only if it changed since the last save.
-     * @return true if a write was attempted
+     * @return true if the file was written
      */
     public synchronized boolean saveIfDirty() {
         // Cleared before the snapshot so concurrent changes made during the write mark it dirty again
         if (!dirty.getAndSet(false)) return false;
-        YamlConfiguration yaml = new YamlConfiguration();
 
+        Map<String, Object> section = new LinkedHashMap<>();
         for (var mapEntry : entries.entrySet()) {
-            String path = "cache." + mapEntry.getKey();
             CacheEntry ce = mapEntry.getValue();
-            yaml.set(path + ".uuid", ce.uuid().toString());
-            yaml.set(path + ".premium", ce.premium());
-            yaml.set(path + ".last-checked", ce.lastChecked());
+            Map<String, Object> values = new LinkedHashMap<>();
+            values.put("uuid", ce.uuid().toString());
+            values.put("premium", ce.premium());
+            values.put("last-checked", ce.lastChecked());
+            section.put(mapEntry.getKey(), values);
         }
+        Map<String, Object> root = new LinkedHashMap<>();
+        root.put("format", FORMAT);
+        root.put(SECTION, section);
 
         try {
-            file.getParentFile().mkdirs();
-            yaml.save(file);
-        } catch (IOException e) {
+            file.save(root);
+            return true;
+        } catch (IOException | RuntimeException e) {
             dirty.set(true); // retry on the next save
             logger.log(Level.SEVERE, "Failed to save UUID cache to " + file.getName(), e);
+            return false;
         }
-        return true;
     }
 }

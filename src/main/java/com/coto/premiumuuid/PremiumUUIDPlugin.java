@@ -23,6 +23,13 @@ public final class PremiumUUIDPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         pluginConfig = new PluginConfig(this);
+        if (pluginConfig.getSyntaxError() != null) {
+            getLogger().severe("config.yml is not valid: " + pluginConfig.getSyntaxError()
+                    + ". Using the defaults, with premium UUID resolution "
+                    + (pluginConfig.isEnabled() ? "on, as written in the file" : "off")
+                    + ". Fix the file and run /premiumuuid reload.");
+        }
+        pluginConfig.getWarnings().forEach(getLogger()::warning);
 
         Executor ioExecutor = task -> getServer().getScheduler().runTaskAsynchronously(this, task);
 
