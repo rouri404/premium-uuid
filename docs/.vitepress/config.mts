@@ -2,6 +2,7 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 
 const REPO = 'https://github.com/rouri404/premium-uuid'
 const MODRINTH = 'https://modrinth.com/plugin/premiumuuid'
+const PARTNER = '<a href="https://is.gd/premiumuuid" target="_blank" rel="sponsored noopener">RealisticNode</a>'
 const VERSION = 'v1.3.2'
 
 function sidebar(prefix: string, t: Record<string, string>): DefaultTheme.SidebarItem[] {
@@ -87,7 +88,7 @@ export default defineConfig({
         nav: nav('', en),
         sidebar: sidebar('', en),
         editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
-        footer: { message: 'Released under the GNU GPL v3.', copyright: 'Copyright © 2026 Gabriel Couto' }
+        footer: { message: `Hosting partner: ${PARTNER} (affiliate link)<br>Released under the GNU GPL v3.`, copyright: 'Copyright © 2026 Gabriel Couto' }
       }
     },
     pt: {
@@ -99,7 +100,7 @@ export default defineConfig({
         nav: nav('/pt', pt),
         sidebar: sidebar('/pt', pt),
         editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Editar esta página no GitHub' },
-        footer: { message: 'Distribuído sob a GNU GPL v3.', copyright: 'Copyright © 2026 Gabriel Couto' },
+        footer: { message: `Hospedagem parceira: ${PARTNER} (link de afiliado)<br>Distribuído sob a GNU GPL v3.`, copyright: 'Copyright © 2026 Gabriel Couto' },
         outline: { label: 'Nesta página' },
         docFooter: { prev: 'Anterior', next: 'Próxima' },
         lastUpdated: { text: 'Atualizado em' },

@@ -104,6 +104,12 @@ O override decide a primeira etapa; sem ele, vale o `premium-uuid-enabled`. O [f
 
 Contribuições são bem-vindas: veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
 
+## Parceiro
+
+Precisa de um servidor? A [RealisticNode](https://is.gd/premiumuuid) oferece hospedagem de Minecraft.
+
+*Link de afiliado: o projeto pode receber uma comissão se você comprar por ele.*
+
 ## Licença
 
 [GNU GPL v3](LICENSE) ou posterior. Copyright (C) 2026 Gabriel Couto.

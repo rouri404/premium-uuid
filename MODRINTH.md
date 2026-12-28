@@ -89,3 +89,9 @@ Nicknames are normalized to lowercase before being stored. Commands are idempote
 
 1. An individual override in `overrides.yml` takes priority over everything else.
 2. The global `premium-uuid-enabled` setting applies only when no override is present.
+
+## Partner
+
+Need a server? [RealisticNode](https://is.gd/premiumuuid) offers Minecraft hosting.
+
+*Affiliate link: the project may earn a commission if you buy through it.*
